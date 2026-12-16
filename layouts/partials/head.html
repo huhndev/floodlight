@@ -24,11 +24,9 @@
   {{ $ldhash := "" }}
   {{ with $ld }}{{ $ldhash = (resources.FromString (path.Join "_jsonld" $.RelPermalink "ld.json") . | fingerprint "sha256").Data.Integrity }}{{ end }}
   {{ $script := slice }}
-  {{ if site.Params.cloudflare }}{{ $script = $script | append "'self'" "https://static.cloudflareinsights.com" }}{{ end }}
   {{ with $ldhash }}{{ $script = $script | append (printf "'%s'" .) }}{{ end }}
   {{ $script = cond (gt (len $script) 0) (delimit $script " ") "'none'" }}
   {{ $csp := printf "default-src 'none'; base-uri 'none'; form-action 'none'; script-src %s; style-src 'self'; font-src 'self'; img-src 'self'" $script }}
-  {{ if site.Params.cloudflare }}{{ $csp = printf "%s; connect-src https://cloudflareinsights.com" $csp }}{{ end }}
   <meta http-equiv="Content-Security-Policy" content="{{ $csp }}">
   <meta name="referrer" content="no-referrer">
 
@@ -68,7 +66,6 @@
 
   <link rel="canonical" href="{{ .Permalink }}">
   <link rel="alternate" type="application/rss+xml" href="{{ site.Params.rssUrl | default "/index.xml" }}" title="{{ site.Title }}">
-  {{ with site.Params.cloudflare }}<link rel="preconnect" href="https://static.cloudflareinsights.com">{{ end }}
 
   {{ $css := resources.Get "css/theme.css" | minify | fingerprint }}
   <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
