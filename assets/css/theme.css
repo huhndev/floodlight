@@ -13,7 +13,7 @@
   --mag-wash:rgba(255,214,64,.08); --mag-ul:rgba(255,214,64,.45);
   --code-bg:#2A2724; --code-bd:#3B3731; --wash:rgba(239,232,216,.05);
   --code-ink:#EFE8D8; --code-inline-bg:rgba(255,214,64,.10);
-  --up:#8BC79A; --down:#E8907F;
+  --up:#8BC79A; --degraded:var(--hd-degraded-desk);
   --mono:ui-monospace,"SF Mono",Menlo,"Cascadia Code",Consolas,monospace;
   --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,system-ui,sans-serif;
   --col:minmax(17rem,20rem) 1fr;
@@ -166,7 +166,9 @@ ul{list-style:none;margin:0;padding:0}
 .eyebrow .sum{letter-spacing:inherit}
 .eyebrow .sum:empty{display:none}
 .eyebrow .sum[data-state="ok"]{color:var(--up)}
-.eyebrow .sum[data-state="down"]{color:var(--down)}
+.eyebrow .sum[data-state="degraded"]{color:var(--degraded)}
+.eyebrow .sum a{color:inherit;text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 45%,transparent);text-underline-offset:3px;transition:text-decoration-color .15s ease}
+.eyebrow .sum a:hover{text-decoration-color:currentColor}
 
 /* ===== 404 ===== */
 .nf-actions{display:flex;flex-wrap:wrap;gap:.7rem;margin-top:1.6rem}
@@ -185,7 +187,7 @@ ul{list-style:none;margin:0;padding:0}
     --mag-wash:rgba(255,214,64,.30); --mag-ul:rgba(31,29,26,.35);
     --code-bg:#FFFDF8; --code-bd:#E4DCCB; --code-ink:#2A2724; --wash:rgba(31,29,26,.045);
     --code-inline-bg:rgba(255,214,64,.32);
-    --up:#3F7D4E; --down:#A33B2E;
+    --up:#3F7D4E; --degraded:var(--hd-degraded);
   }
   /* the neon glow reads as haze on paper — remove it */
   .wordmark{ color:var(--ink); text-shadow:none; }

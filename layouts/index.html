@@ -34,7 +34,7 @@
       <section class="projects" aria-label="Public projects">
         {{- /* Projects with a `status` (their Gatus group) get a live status in the heading. */}}
         {{- $groups := slice }}
-        {{- range $p := . }}{{ with $p.status }}{{ $groups = $groups | append (printf "%s=%s" . $p.name) }}{{ end }}{{ end }}
+        {{- range $p := . }}{{ with $p.status }}{{ $groups = $groups | append . }}{{ end }}{{ end }}
         <h2 class="eyebrow">Projects{{ if and site.Params.status.base $groups }}<span class="sum" id="projStatus" data-base="{{ site.Params.status.base }}" data-groups="{{ delimit $groups "," }}" aria-live="polite"></span>{{ end }}</h2>
         <ul class="proj-list">
           {{ range . }}
