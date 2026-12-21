@@ -35,7 +35,8 @@
   <meta name="referrer" content="no-referrer">
 
   {{ $desc := .Description | default site.Params.description }}
-  {{ $ogtitle := cond .IsHome site.Title .Title }}
+  {{ $ptitle := cond (eq .Kind "404") "Not found" .Title }}
+  {{ $ogtitle := cond .IsHome site.Title $ptitle }}
   <meta name="description" content="{{ $desc }}">
 
   <meta property="og:title" content="{{ $ogtitle }}">
@@ -66,7 +67,7 @@
   {{ with $ogimg }}<meta name="twitter:image" content="{{ .Permalink }}">{{ end }}
   {{ with site.Params.author.twitter }}<meta name="twitter:creator" content="{{ . }}">{{ end }}
 
-  <title>{{ if .IsHome }}{{ site.Title }}{{ else }}{{ .Title }} · {{ site.Title }}{{ end }}</title>
+  <title>{{ if .IsHome }}{{ site.Title }}{{ else }}{{ $ptitle }} · {{ site.Title }}{{ end }}</title>
 
   <link rel="canonical" href="{{ .Permalink }}">
   <link rel="alternate" type="application/rss+xml" href="{{ site.Params.rssUrl | default "/index.xml" }}" title="{{ site.Title }}">
