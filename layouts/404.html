@@ -3,10 +3,13 @@
 <main class="stage">
   <div class="page">
     <header class="site-head"><a class="wordmark" href="/"><span class="wm-text">{{ site.Title }}</span></a></header>
-    <section id="content" aria-label="Page not found">
+    <section id="content" class="hd-404" aria-label="Page not found">
       <p class="eyebrow">404</p>
-      <h1 class="post-heading">Page not found</h1>
+      <h1 class="post-heading">Nothing here.</h1>
+      <p class="nf-text">This page does not exist, or not any more.</p>
+      <div class="nf-actions"><a class="btn btn--primary hd-ring" href="/">Back to {{ site.Title }}</a></div>
     </section>
+    {{ partial "footer.html" . }}
   </div>
 </main>
 {{ end }}

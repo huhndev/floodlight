@@ -11,7 +11,7 @@
       {{ with site.Params.ctas }}
       <div class="cta-actions">
         {{ range . }}
-        <a class="btn btn--{{ .style | default "ghost" }}" href="{{ .url }}">{{ .label }}{{ if .arrow }} <span aria-hidden="true">&rarr;</span>{{ end }}</a>
+        <a class="btn btn--{{ .style | default "ghost" }}{{ if eq .style "primary" }} hd-ring{{ end }}" href="{{ .url }}">{{ .label }}{{ if .arrow }} <span aria-hidden="true">&rarr;</span>{{ end }}</a>
         {{ end }}
       </div>
       {{ end }}
@@ -32,7 +32,10 @@
       </section>
       {{ with site.Params.projects }}
       <section class="projects" aria-label="Public projects">
-        <h2 class="eyebrow">Projects</h2>
+        {{- /* Projects with a `status` (their Gatus group) get a live status in the heading. */}}
+        {{- $groups := slice }}
+        {{- range $p := . }}{{ with $p.status }}{{ $groups = $groups | append (printf "%s=%s" . $p.name) }}{{ end }}{{ end }}
+        <h2 class="eyebrow">Projects{{ if and site.Params.status.base $groups }}<span class="sum" id="projStatus" data-base="{{ site.Params.status.base }}" data-groups="{{ delimit $groups "," }}" aria-live="polite"></span>{{ end }}</h2>
         <ul class="proj-list">
           {{ range . }}
           <li class="proj"><a class="proj-link" href="{{ .url }}"><span class="proj__name">{{ .name }}</span>{{ with .desc }}<span class="proj__desc">{{ . }}</span>{{ end }}</a></li>
@@ -41,6 +44,7 @@
       </section>
       {{ end }}
     </div>
+    {{ partial "footer.html" . }}
   </div>
 </main>
 {{ end }}

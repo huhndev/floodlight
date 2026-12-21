@@ -1,0 +1,4 @@
+{{- /* House style signature: "run by <operator> since <year>" (params.footer: operator, link, year). */ -}}
+{{- with site.Params.footer }}
+<footer class="site-foot hd-foot hd-label"><span class="hd-bar">run by <a href="{{ .link }}">{{ .operator }}</a> since {{ .year }}</span></footer>
+{{- end }}

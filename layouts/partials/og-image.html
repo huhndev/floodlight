@@ -1,7 +1,9 @@
 {{/*
   Link-preview card (1200x627) for the current page, drawn entirely with Hugo's
-  image filters: no image files, no external tools. Colours are read from the
-  theme stylesheet; text comes from site params and the page.
+  image filters: no external tools. Colours are read from the theme stylesheet;
+  text comes from site params and the page. House style layout: the site's icon
+  (assets/icon.png, optional) and a label at the top, the signature
+  ("run by <operator> since <year>", params.footer) and the address at the bottom.
   Returns an image resource published as og.png next to the page.
 */}}
 {{- $W := 1200 }}{{ $H := 627 }}{{ $X := 84 }}
@@ -43,14 +45,38 @@
 {{- end }}
 
 {{- $img := $bg }}
+
+{{- /* Top: icon and label (params.og.kicker on the home page, the site's name elsewhere). */}}
+{{- $kx := $X }}
+{{- with resources.Get "icon.png" }}
+  {{- $img = $img.Filter (images.Overlay (.Resize "64x64") $X 64) }}
+  {{- $kx = add $X 64 22 }}
+{{- end }}
+{{- $kicker := cond .IsHome (site.Params.og.kicker | default "") site.Title | upper }}
+{{- with $kicker }}
+  {{- $img = $img.Filter (images.Overlay (partial "inline/og-text.html" (dict "px" $px "text" . "w" 700 "h" 40 "size" 24 "color" $c.muted)) $kx 82) }}
+{{- end }}
+
+{{- /* Bottom: accent bar and signature on the left, the address on the right. */}}
+{{- $FY := sub $H 92 }}
+{{- with site.Params.footer }}
+  {{- $sig := printf "RUN BY %s SINCE %v" (upper .operator) .year }}
+  {{- $img = $img.Filter (images.Overlay ($px.Filter (images.Padding 0 25 2 0 $c.neon)) $X (add $FY 13)) (images.Overlay (partial "inline/og-text.html" (dict "px" $px "text" $sig "w" 600 "h" 34 "size" 22 "color" $c.muted)) (add $X 40) $FY) }}
+{{- end }}
+{{- $host := replaceRE `^www\.` "" (urls.Parse site.BaseURL).Hostname }}
+{{- $hw := int (mul (float (strings.RuneCount $host)) 22 0.56) }}
+{{- $img = $img.Filter (images.Overlay (partial "inline/og-text.html" (dict "px" $px "text" $host "w" (add $hw 20) "h" 34 "size" 22 "color" $c.muted)) (sub $W $X $hw) $FY) }}
+
+{{- /* Content sits between the top row and the bottom row. */}}
+{{- $top := 150 }}{{ $bottom := sub $FY 24 }}
 {{- if .IsHome }}
   {{- $word := site.Title }}
-  {{- $lead := site.Params.lead | default "" | plainify | truncate 80 | htmlUnescape }}
-  {{- $sub := .Description | default site.Params.description | plainify | truncate 140 | htmlUnescape }}
-  {{- $leadLines := int (math.Min 2 (partial "inline/og-lines.html" (dict "text" $lead "w" 1000 "size" 42))) }}
-  {{- $subLines := int (math.Min 3 (partial "inline/og-lines.html" (dict "text" $sub "w" 760 "size" 28))) }}
+  {{- $lead := site.Params.lead | default "" | plainify | truncate 44 | htmlUnescape }}
+  {{- $sub := .Description | default site.Params.description | plainify | truncate 120 | htmlUnescape }}
+  {{- $leadLines := int (math.Min 1 (partial "inline/og-lines.html" (dict "text" $lead "w" 1000 "size" 42))) }}
+  {{- $subLines := int (math.Min 2 (partial "inline/og-lines.html" (dict "text" $sub "w" 900 "size" 28))) }}
   {{- $blockH := add 120 30 5 (cond (ne $lead "") (add 40 (mul $leadLines 50)) 0) (cond (ne $sub "") (add 18 (mul $subLines 38)) 0) }}
-  {{- $y := div (sub $H $blockH) 2 }}
+  {{- $y := add $top (div (sub (sub $bottom $top) $blockH) 2) }}
 
   {{- $mark := partial "inline/og-text.html" (dict "px" $px "text" $word "w" 1100 "h" 170 "size" 124 "color" $c.neon "bold" 3) }}
   {{- $glow := $mark.Filter (images.Padding 40 40 40 40 "#00000000") (images.GaussianBlur 18) (images.Opacity 0.55) }}
@@ -67,24 +93,22 @@
   {{- end }}
   {{- with $sub }}
     {{- $y = add $y 18 }}
-    {{- $img = $img.Filter (images.Overlay (partial "inline/og-text.html" (dict "px" $px "text" . "w" 760 "h" (mul $subLines 38) "size" 28 "color" $c.bio "spacing" 8)) $X $y) }}
+    {{- $img = $img.Filter (images.Overlay (partial "inline/og-text.html" (dict "px" $px "text" . "w" 900 "h" (mul $subLines 38) "size" 28 "color" $c.bio "spacing" 8)) $X $y) }}
   {{- end }}
 
 {{- else }}
   {{- /* Inner pages: small wordmark, optional date, page title, description. */}}
-  {{- $title := .Title | plainify | truncate 90 | htmlUnescape }}
+  {{- $title := .Title | plainify | truncate 60 | htmlUnescape }}
   {{- $size := cond (gt (strings.RuneCount $title) 34) 58 70 }}
   {{- $lineH := add $size 10 }}
-  {{- $titleLines := int (math.Min 3 (partial "inline/og-lines.html" (dict "text" $title "w" 1032 "size" $size))) }}
-  {{- $desc := .Description | default site.Params.description | plainify | truncate 150 | htmlUnescape }}
-  {{- $descLines := int (math.Min 3 (partial "inline/og-lines.html" (dict "text" $desc "w" 900 "size" 28))) }}
+  {{- $titleLines := int (math.Min 2 (partial "inline/og-lines.html" (dict "text" $title "w" 1032 "size" $size))) }}
+  {{- $desc := .Description | default site.Params.description | plainify | truncate 100 | htmlUnescape }}
+  {{- $descLines := int (math.Min 2 (partial "inline/og-lines.html" (dict "text" $desc "w" 900 "size" 28))) }}
 
-  {{- $img = $img.Filter (images.Overlay (partial "inline/og-text.html" (dict "px" $px "text" site.Title "w" 600 "h" 60 "size" 40 "color" $c.neon "bold" 1)) $X 64) }}
-  {{- $img = $img.Filter (images.Overlay ($px.Filter (images.Padding 0 43 3 0 $c.neon)) $X 122) }}
 
   {{- $meta := cond (and .IsPage (eq .Section "blog")) (.Date.Format "2006-01-02") "" }}
   {{- $blockH := add (cond (ne $meta "") 52 0) (mul $titleLines $lineH) (cond (ne $desc "") (add 26 (mul $descLines 38)) 0) }}
-  {{- $y := math.Max 170 (add 132 (div (sub (sub $H 132) $blockH) 2)) | int }}
+  {{- $y := math.Max $top (add $top (div (sub (sub $bottom $top) $blockH) 2)) | int }}
   {{- with $meta }}
     {{- $img = $img.Filter (images.Overlay (partial "inline/og-text.html" (dict "px" $px "text" . "w" 400 "h" 40 "size" 26 "color" $c.muted)) $X $y) }}
     {{- $y = add $y 52 }}
